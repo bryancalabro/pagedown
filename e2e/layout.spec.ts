@@ -86,6 +86,27 @@ for (const route of ROUTES) {
     }
 }
 
+test("layout: fetch button sits full width below the link field on mobile, beside it on desktop", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    const field = page.getByLabel("Page link", { exact: true });
+    const button = page.getByRole("button", { name: "Fetch", exact: true });
+    const fieldBox = await field.boundingBox();
+    const buttonBox = await button.boundingBox();
+    expect(fieldBox).not.toBeNull();
+    expect(buttonBox).not.toBeNull();
+    // below the field, not squished beside it, and spanning the same width
+    expect(buttonBox!.y).toBeGreaterThanOrEqual(fieldBox!.y + fieldBox!.height - 1);
+    expect(Math.abs(buttonBox!.x - fieldBox!.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(buttonBox!.width - fieldBox!.width)).toBeLessThanOrEqual(1);
+
+    await page.setViewportSize({ width: 1024, height: 844 });
+    const desktopFieldBox = await field.boundingBox();
+    const desktopButtonBox = await button.boundingBox();
+    expect(desktopButtonBox!.y).toBeLessThan(desktopFieldBox!.y + desktopFieldBox!.height);
+    expect(desktopButtonBox!.x).toBeGreaterThan(desktopFieldBox!.x);
+});
+
 // the longest realistic state: an article fetched from a long address, every option on, the
 // preview open, and the paste form with a long base address
 const LONG_URL = "https://www.example-publication-with-a-long-name.com/2026/10/14/field-notes-on-quiet-software-and-why-it-matters-more-than-ever?ref=homepage";

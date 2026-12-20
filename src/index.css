@@ -272,6 +272,16 @@
     display: flex;
     gap: 8px;
   }
+  /* on mobile the fetch button drops below the field and spans its full width,
+     instead of squeezing the field from the right */
+  @media (max-width: 899px) {
+    .url-row {
+      flex-direction: column;
+    }
+    .url-row .button-primary {
+      width: 100%;
+    }
+  }
   .url-field {
     position: relative;
     flex: 1;
